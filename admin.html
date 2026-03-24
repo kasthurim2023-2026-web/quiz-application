@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel - Quiz History & Questions</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    h1, h2 { 
+      color: #00d4ff; 
+      text-align: center; 
+      margin: 20px 0;
+    }
+    .section {
+      max-width: 1100px;
+      margin: 30px auto;
+      background: rgba(0,0,0,0.4);
+      padding: 25px;
+      border-radius: 12px;
+    }
+    .top-buttons {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .btn {
+      padding: 10px 22px;
+      margin: 0 8px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1.05em;
+      color: white;
+    }
+    .add-btn    { background: #17a2b8; }
+    .back-btn   { background: #6c757d; }
+    .clear-btn  { background: #dc3545; }
+
+    .question-card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(0,212,255,0.2);
+    }
+    .question-text {
+      font-size: 1.18em;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+    .option {
+      padding: 8px 12px;
+      margin: 6px 0;
+      background: rgba(255,255,255,0.05);
+      border-radius: 6px;
+    }
+    .correct {
+      border-left: 4px solid #28a745;
+      background: rgba(40,167,69,0.2);
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    input, select, textarea {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #1a1f2e;
+      color: white;
+      flex: 1;
+      min-width: 220px;
+    }
+    textarea { min-height: 80px; }
+
+    .actions {
+      text-align: right;
+      margin-top: 15px;
+    }
+    .edit-btn   { background: #ffc107; color: black; }
+    .save-btn   { background: #28a745; color: white; }
+    .cancel-btn { background: #6c757d; color: white; }
+    .delete-btn { background: #dc3545; color: white; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 14px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    th { background: rgba(0,212,255,0.3); }
+    .no-data {
+      text-align: center;
+      color: #ffcc00;
+      font-size: 1.3em;
+      padding: 60px 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Admin Panel - Quiz History & Questions</h1>
+
+  <div class="section">
+    <h2>கேள்விகளை நிர்வகி (Edit / Add / Delete)</h2>
+    <div class="top-buttons">
+      <button class="btn add-btn" onclick="addNewQuestion()">+ புதிய கேள்வி சேர்க்க</button>
+      <button class="btn back-btn" onclick="window.location='home.html'">← Home</button>
+    </div>
+    <div id="questionsContainer"></div>
+    <p id="noQuestions" class="no-data" style="display:none;">
+      இதுவரை எந்த கேள்வியும் சேர்க்கப்படவில்லை
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>மாணவர்கள் முயற்சி வரலாறு</h2>
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Date & Time</th>
+          <th>Score</th>
+          <th>Percentage</th>
+          <th>Subject</th>
+          <th>Mode</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+    <p id="noHistory" class="no-data" style="display:none;">
+      இதுவரை எந்த quiz முயற்சியும் பதிவாகவில்லை
+    </p>
+    <div style="text-align:center; margin-top:30px;">
+      <button class="btn clear-btn" onclick="clearHistory()">Clear All History</button>
+    </div>
+  </div>
+
+  <script>
+    // கேள்விகள் பகுதி
+    let questions = JSON.parse(localStorage.getItem("allQuestions") || "[]");
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      const noQ = document.getElementById("noQuestions");
+      container.innerHTML = "";
+
+      if (questions.length === 0) {
+        noQ.style.display = "block";
+        return;
+      }
+      noQ.style.display = "none";
+
+      questions.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.innerHTML = `
+          <div class="question-text">${q.question}</div>
+          <div class="options">
+            ${q.options.map(opt => `<div class="option ${opt === q.answer ? 'correct' : ''}">${opt}</div>`).join('')}
+          </div>
+          <div class="form-row" style="display:none;">
+            <textarea>${q.question}</textarea>
+            ${q.options.map((opt,i) => `<input type="text" value="${opt.replace(/"/g,'&quot;')}" data-opt-index="${i}">`).join('')}
+            <select>${q.options.map(opt => `<option ${opt === q.answer ? 'selected' : ''}>${opt}</option>`).join('')}</select>
+          </div>
+          <div class="actions">
+            <button class="btn edit-btn" onclick="editQuestion(${idx})">Edit</button>
+            <button class="btn save-btn" style="display:none;" onclick="saveQuestion(${idx})">Save</button>
+            <button class="btn cancel-btn" style="display:none;" onclick="renderQuestions()">Cancel</button>
+            <button class="btn delete-btn" onclick="deleteQuestion(${idx})">Delete</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function editQuestion(idx) {
+      const card = document.querySelectorAll(".question-card")[idx];
+      card.querySelector(".form-row").style.display = "flex";
+      card.querySelector(".options").style.display = "none";
+      card.querySelector(".edit-btn").style.display = "none";
+      card.querySelector(".save-btn").style.display = "inline-block";
+      card.querySelector(".cancel-btn").style.display = "inline-block";
+    }
+
+    function saveQuestion(idx) {
+      const card = document.querySelectorAll(".question-card")[idx];
+      const q = card.querySelector("textarea").value.trim();
+      const opts = Array.from(card.querySelectorAll("input[data-opt-index]")).map(i => i.value.trim()).filter(v=>v);
+      const ans = card.querySelector("select").value;
+
+      if (!q || opts.length < 2 || !ans) {
+        alert("கேள்வி, குறைந்தது 2 விருப்பங்கள், சரியான பதில் அவசியம்!");
+        return;
+      }
+
+      questions[idx] = { question: q, options: opts, answer: ans };
+      localStorage.setItem("allQuestions", JSON.stringify(questions));
+      renderQuestions();
+      alert("கேள்வி சேமிக்கப்பட்டது!");
+    }
+
+    function deleteQuestion(idx) {
+      if (!confirm("இந்த கேள்வியை நீக்க வேண்டுமா?")) return;
+      questions.splice(idx, 1);
+      localStorage.setItem("allQuestions", JSON.stringify(questions));
+      renderQuestions();
+    }
+
+    function addNewQuestion() {
+      questions.push({
+        question: "புதிய கேள்வி இங்கே...",
+        options: ["விருப்பம் A", "விருப்பம் B", "விருப்பம் C", "விருப்பம் D"],
+        answer: "விருப்பம் A"
+      });
+      localStorage.setItem("allQuestions", JSON.stringify(questions));
+      renderQuestions();
+      setTimeout(() => document.querySelectorAll('.edit-btn')[questions.length-1].click(), 100);
+    }
+
+    // வரலாறு பகுதி
+    function loadHistory() {
+      const history = JSON.parse(localStorage.getItem("quizHistory") || "[]");
+      const tbody = document.getElementById("historyBody");
+      const noHistory = document.getElementById("noHistory");
+
+      tbody.innerHTML = "";
+
+      if (history.length === 0) {
+        noHistory.style.display = "block";
+        return;
+      }
+
+      noHistory.style.display = "none";
+
+      history.forEach((item, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.name || "—"}</td>
+          <td>${item.dateTime || new Date().toLocaleString('ta-IN')}</td>
+          <td>${item.score || 0}</td>
+          <td>${item.percentage || 0}%</td>
+          <td>${item.subject || "—"}</td>
+          <td>${item.mode || "Normal"}</td>
+          <td><button class="delete-btn" onclick="deleteAttempt(${index})">நீக்கு</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function deleteAttempt(index) {
+      if (!confirm("இந்த முயற்சியை நீக்க வேண்டுமா?")) return;
+      let history = JSON.parse(localStorage.getItem("quizHistory") || "[]");
+      history.splice(index, 1);
+      localStorage.setItem("quizHistory", JSON.stringify(history));
+      loadHistory();
+    }
+
+    function clearHistory() {
+      if (!confirm("எல்லா வரலாற்றையும் அழிக்க வேண்டுமா?")) return;
+      localStorage.removeItem("quizHistory");
+      loadHistory();
+      alert("வரலாறு அழிக்கப்பட்டது");
+    }
+
+    // Init
+    if (localStorage.getItem("adminLoggedIn") !== "true") {
+      alert("Admin login தேவை!");
+      window.location = "admin-login.html";
+    }
+
+    renderQuestions();
+    loadHistory();
+  </script>
+</body>
+</html>

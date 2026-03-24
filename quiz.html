@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>IT Quiz Master - Quiz Challenge</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;700&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { 
+            font-family: 'Noto Sans Tamil', 'Poppins', sans-serif; 
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a2e, #16213e); 
+            color: #fff; 
+            min-height: 100vh; 
+            padding: 30px 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .quiz-container { 
+            background: rgba(30, 30, 60, 0.75); 
+            backdrop-filter: blur(15px); 
+            border-radius: 25px; 
+            padding: 40px; 
+            width: 100%; 
+            max-width: 750px; 
+            border: 1px solid rgba(0, 255, 234, 0.4); 
+            box-shadow: 0 0 50px rgba(0, 255, 234, 0.2); 
+        }
+        h1 { text-align: center; font-size: 2.4rem; margin-bottom: 25px; background: linear-gradient(90deg, #00ffea, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .timer { text-align: center; font-size: 4rem; font-weight: bold; color: #ff00ff; margin-bottom: 20px; transition: color 0.4s; }
+        .time-warning { color: #ff4444 !important; animation: blink 0.8s infinite; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .progress { text-align: center; font-size: 1.3rem; margin-bottom: 30px; color: #ccc; }
+        .question { font-size: 1.6rem; margin-bottom: 30px; line-height: 1.5; }
+        .options { display: grid; gap: 15px; margin-bottom: 35px; }
+        .option { background: rgba(255,255,255,0.08); padding: 18px; border-radius: 12px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; font-size: 1.1rem; }
+        .option:hover { background: rgba(0, 255, 234, 0.15); border-color: #00ffea; }
+        .option.selected { background: rgba(0, 255, 234, 0.3); border-color: #00ffea; font-weight: bold; }
+        .navigation { display: flex; justify-content: space-between; margin-top: 30px; gap: 15px; flex-wrap: wrap; }
+        button { padding: 14px 35px; font-size: 1.1rem; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s; }
+        .prev-btn { background: #444; color: white; }
+        .next-btn { background: linear-gradient(45deg, #00ffea, #ff00ff); color: black; font-weight: bold; }
+        button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 255, 234, 0.4); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .result { text-align: center; font-size: 2.2rem; margin: 40px 0; color: #00ff88; line-height: 1.5; }
+        .restart { background: #ff00ff; color: white; padding: 16px 40px; border: none; border-radius: 50px; font-size: 1.3rem; cursor: pointer; margin-top: 30px; }
+        .back-home { margin-top: 60px; text-align: center; font-size: 1.3rem; }
+        .back-home a { color: #00ffea; text-decoration: none; }
+        .back-home a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1 id="quizTitle">IT Quiz Challenge</h1>
+
+    <div class="timer" id="timer">60</div>
+    <div class="progress" id="progress"></div>
+
+    <div id="questionArea">
+        <div class="question" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <div class="navigation" id="navigation">
+        <button class="prev-btn" id="prevBtn">முந்தைய</button>
+        <button class="next-btn" id="nextBtn">அடுத்து</button>
+    </div>
+
+    <div id="resultArea" style="display:none;">
+        <div class="result" id="finalScore"></div>
+        <button class="restart" id="restartBtn">மீண்டும் தொடங்கு</button>
+    </div>
+
+    <div class="back-home">
+        <a href="home.html" id="backLink">← முகப்புக்கு திரும்பு</a>
+    </div>
+</div>
+
+<script>
+// ==================== FULL BILINGUAL + HISTORY FIX ====================
+
+// Language from selection page
+let currentLang = localStorage.getItem('quizLanguage') || 'ta';
+console.log("Current Language:", currentLang);
+
+// UI Texts
+const ui = {
+    ta: {
+        title: "IT Quiz Challenge",
+        progress: (n, t) => `கேள்வி ${n} / ${t}`,
+        prev: "முந்தைய",
+        next: "அடுத்து",
+        submit: "சமர்ப்பி",
+        timeUp: "நேரம் முடிந்தது!",
+        completed: "வினாடி வினா முடிந்தது!",
+        score: (s, t) => `உங்கள் மதிப்பெண்: ${s} / ${t}`,
+        percent: (p) => `சதவீதம்: ${p.toFixed(1)}%`,
+        excellent: '🎉 சிறப்பானது!',
+        good: '👍 நன்றாக உள்ளது!',
+        practice: 'தொடர்ந்து பயிற்சி செய்யுங்கள்! 💪',
+        restart: "மீண்டும் தொடங்கு",
+        back: "← முகப்புக்கு திரும்பு",
+        noQuestions: "இந்த பாடத்திற்கு கேள்விகள் இல்லை.",
+        loginRequired: "மதிப்பெண்ணை சேமிக்க login செய்யவும்!"
+    },
+    en: {
+        title: "IT Quiz Challenge",
+        progress: (n, t) => `Question ${n} / ${t}`,
+        prev: "Previous",
+        next: "Next",
+        submit: "Submit",
+        timeUp: "Time's Up!",
+        completed: "Quiz Completed!",
+        score: (s, t) => `Your Score: ${s} / ${t}`,
+        percent: (p) => `Percentage: ${p.toFixed(1)}%`,
+        excellent: '🎉 Excellent!',
+        good: '👍 Good job!',
+        practice: 'Keep practicing! 💪',
+        restart: "Restart Quiz",
+        back: "← Back to Home",
+        noQuestions: "No questions available for this subject.",
+        loginRequired: "Please login to save your score!"
+    }
+};
+
+const txt = ui[currentLang];
+
+// Update all UI texts
+function updateUITexts() {
+    document.getElementById('quizTitle').textContent = txt.title;
+    document.getElementById('prevBtn').textContent = txt.prev;
+    document.getElementById('nextBtn').textContent = txt.next;
+    document.getElementById('restartBtn').textContent = txt.restart;
+    document.getElementById('backLink').textContent = txt.back;
+}
+updateUITexts();
+
+// Timer & Mode
+const urlParams = new URLSearchParams(window.location.search);
+const mode = urlParams.get('mode');
+const isTimedChallenge = !!mode;
+
+const challengeTimes = { quick: 5*60, standard: 15*60, marathon: 30*60 };
+const PER_QUESTION_TIME = 60;
+
+let timeLeft = isTimedChallenge ? (challengeTimes[mode] || challengeTimes.standard) : PER_QUESTION_TIME;
+let timerId = null;
+
+const timerDisplay     = document.getElementById('timer');
+const progressDisplay  = document.getElementById('progress');
+const questionText     = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const prevBtn          = document.getElementById('prevBtn');
+const nextBtn          = document.getElementById('nextBtn');
+const navigation       = document.getElementById('navigation');
+const resultArea       = document.getElementById('resultArea');
+const finalScore       = document.getElementById('finalScore');
+
+// 4 Subjects - 10 Questions Each (Tamil + English)
+const questionsBySubject = {
+    nlp: {
+        ta: [
+            { q: "NLP-இல் Tokenization என்றால் என்ன?", options: ["உரையை சொற்களாக பிரித்தல்", "சொற்களை vector-ஆக மாற்றுதல்", "உணர்வு பகுப்பாய்வு", "மொழி மாற்றம்"], a: 0 },
+            { q: "BERT-இன் முழு பெயர் என்ன?", options: ["Bidirectional Encoder Representations from Transformers", "Basic Encoder RNN Transformer", "Bidirectional Embedding Recognition Tool", "BERT Encoder Representation"], a: 0 },
+            { q: "Sentiment Analysis-இன் முக்கிய பயன்பாடு?", options: ["கருத்து சுரங்கம்", "பட வகைப்பாடு", "பேச்சு அங்கீகாரம்", "பொருள் கண்டறிதல்"], a: 0 },
+            { q: "Word2Vec எதற்கு பயன்படுத்தப்படுகிறது?", options: ["சொல் உட்பொதிவு", "தொடரியல் பகுப்பாய்வு", "பெயரிடப்பட்ட நிறுவன அங்கீகாரம்", "இயந்திர மொழிபெயர்ப்பு"], a: 0 },
+            { q: "Transformer-இல் Attention mechanism-இன் நோக்கம்?", options: ["சூழல் புரிதல்", "வரிசை ஒழுங்கு", "அம்ச பிரித்தெடுத்தல்", "பரிமாண குறைப்பு"], a: 0 },
+            { q: "Self-attention அறிமுகப்படுத்திய மாடல் எது?", options: ["Transformer", "LSTM", "CNN", "RNN"], a: 0 },
+            { q: "Named Entity Recognition (NER) என்றால் என்ன?", options: ["பெயர்கள், இடங்கள், நிறுவனங்களை கண்டறிதல்", "உணர்வு வகைப்பாடு", "உரை உருவாக்கம்", "ஆவண சுருக்கம்"], a: 0 },
+            { q: "மொழி மாடலின் வெளியீடு என்ன?", options: ["சொற்கள் மீதான probability distribution", "பட பிக்சல்கள்", "ஆடியோ waveform", "எண் மேட்ரிக்ஸ்"], a: 0 },
+            { q: "பிரபலமான pre-trained NLP மாடல் எது?", options: ["GPT", "ResNet", "VGG", "YOLO"], a: 0 },
+            { q: "இயந்திர மொழிபெயர்ப்பின் நோக்கம் என்ன?", options: ["ஒரு மொழியிலிருந்து மற்றொரு மொழிக்கு உரை மாற்றுதல்", "உணர்வு வகைப்பாடு", "ஸ்பேம் கண்டறிதல்", "பட உருவாக்கம்"], a: 0 }
+        ],
+        en: [
+            { q: "What is Tokenization in NLP?", options: ["Breaking text into words or subwords", "Converting tokens into vectors", "Sentiment analysis", "Language translation"], a: 0 },
+            { q: "Full form of BERT?", options: ["Bidirectional Encoder Representations from Transformers", "Basic Encoder RNN Transformer", "Bidirectional Embedding Recognition Tool", "BERT Encoder Representation"], a: 0 },
+            { q: "Main use of Sentiment Analysis?", options: ["Opinion mining", "Image classification", "Speech recognition", "Object detection"], a: 0 },
+            { q: "Word2Vec is used for?", options: ["Word embeddings", "Syntax parsing", "Named entity recognition", "Machine translation"], a: 0 },
+            { q: "Purpose of Attention in Transformers?", options: ["Context understanding", "Sequence ordering", "Feature extraction", "Dimension reduction"], a: 0 },
+            { q: "Model that introduced self-attention?", options: ["Transformer", "LSTM", "CNN", "RNN"], a: 0 },
+            { q: "What is Named Entity Recognition (NER)?", options: ["Identifying names, places, organizations", "Sentiment classification", "Text generation", "Document summarization"], a: 0 },
+            { q: "Output of a language model?", options: ["Probability distribution over words", "Image pixels", "Audio waveform", "Numerical matrix"], a: 0 },
+            { q: "Popular pre-trained NLP model?", options: ["GPT", "ResNet", "VGG", "YOLO"], a: 0 },
+            { q: "Goal of machine translation?", options: ["Convert text from one language to another", "Sentiment classification", "Spam detection", "Image generation"], a: 0 }
+        ]
+    },
+    trending: {
+        ta: [
+            { q: "Cloud Computing-இல் IaaS என்றால் என்ன?", options: ["உள்கட்டமைப்பு சேவையாக", "தளம் சேவையாக", "மென்பொருள் சேவையாக", "செயல்பாடு சேவையாக"], a: 0 },
+            { q: "Quantum Computing-இன் அடிப்படை அலகு?", options: ["குவிட்", "பிட்", "பைட்", "நியூரான்"], a: 0 },
+            { q: "Serverless Computing-இன் மிகப்பெரிய நன்மை?", options: ["சர்வர் மேலாண்மை இல்லை", "நிலையான செலவு", "கைமுறை அளவிடல்", "எப்போதும் இயங்கும்"], a: 0 },
+            { q: "Edge Computing-இன் முக்கிய நன்மை?", options: ["குறைந்த தாமதம்", "அதிக சேமிப்பு", "மையப்படுத்தப்பட்ட செயலாக்கம்", "விலையுயர்ந்த வன்பொருள்"], a: 0 },
+            { q: "Generative AI-க்கு உதாரணம்?", options: ["ChatGPT", "பட வகைப்பாடு", "பரிந்துரை அமைப்பு", "ஸ்பேம் வடிகட்டி"], a: 0 },
+            { q: "Cloud Computing-இன் மையக் கருத்து என்ன?", options: ["தேவைக்கேற்ப வளங்கள்", "உள்ளூர் சேமிப்பு மட்டும்", "நிலையான வன்பொருள்", "கைமுறை பயன்பாடு"], a: 0 },
+            { q: "DevOps-இல் CI/CD என்றால் என்ன?", options: ["Continuous Integration / Continuous Deployment", "Code Integration / Code Delivery", "Central Integration / Central Delivery", "Continuous Improvement / Continuous Delivery"], a: 0 },
+            { q: "Serverless architecture-ஐ இயக்கும் தொழில்நுட்பம்?", options: ["AWS Lambda", "Virtual Machines", "Physical Servers", "Containers"], a: 0 },
+            { q: "Quantum Supremacy-இன் முக்கிய நோக்கம்?", options: ["பாரம்பரிய கணினிகளை விட வேகமாக சிக்கலை தீர்த்தல்", "பாரம்பரிய கணினிகளை மாற்றுதல்", "சேமிப்பு அதிகரித்தல்", "மின்சாரம் குறைத்தல்"], a: 0 },
+            { q: "Edge Computing-இன் முக்கிய அம்சம்?", options: ["மூலத்திற்கு அருகில் தரவு செயலாக்கம்", "அனைத்து தரவும் மைய கிளவுட்டில்", "அதிக பேண்ட்வித் தேவை", "நீண்ட தாமதம்"], a: 0 }
+        ],
+        en: [
+            { q: "What does IaaS stand for in Cloud Computing?", options: ["Infrastructure as a Service", "Platform as a Service", "Software as a Service", "Function as a Service"], a: 0 },
+            { q: "Basic unit in Quantum Computing?", options: ["Qubit", "Bit", "Byte", "Neuron"], a: 0 },
+            { q: "Biggest advantage of Serverless Computing?", options: ["No server management", "Fixed cost", "Manual scaling", "Always running"], a: 0 },
+            { q: "Main benefit of Edge Computing?", options: ["Low latency", "High storage", "Centralized processing", "Expensive hardware"], a: 0 },
+            { q: "Example of Generative AI?", options: ["ChatGPT", "Image classifier", "Recommendation system", "Spam filter"], a: 0 },
+            { q: "Core idea of Cloud Computing?", options: ["On-demand resources", "Local storage only", "Fixed hardware", "Manual deployment"], a: 0 },
+            { q: "What does CI/CD stand for in DevOps?", options: ["Continuous Integration / Continuous Deployment", "Code Integration / Code Delivery", "Central Integration / Central Delivery", "Continuous Improvement / Continuous Delivery"], a: 0 },
+            { q: "Technology behind serverless architecture?", options: ["AWS Lambda", "Virtual Machines", "Physical Servers", "Containers"], a: 0 },
+            { q: "Goal of Quantum Supremacy?", options: ["Solve problems faster than classical computers", "Replace classical computers", "Increase storage", "Reduce power consumption"], a: 0 },
+            { q: "Key feature of Edge Computing?", options: ["Data processing near source", "All data in central cloud", "High bandwidth requirement", "Long latency"], a: 0 }
+        ]
+    },
+    "software-eng": {
+        ta: [
+            { q: "Agile-இல் sprint என்றால் என்ன?", options: ["நேர-பெட்டி மறுசுழற்சி", "நீர்வீழ்ச்சி கட்டம்", "தேவை சேகரிப்பு", "பயன்பாடு"], a: 0 },
+            { q: "DevOps-இன் முக்கிய நோக்கம்?", options: ["CI/CD தானியங்கி", "கைமுறை சோதனை", "குறியீடு ஆவணப்படுத்தல்", "UI வடிவமைப்பு"], a: 0 },
+            { q: "SDLC-இல் முதல் கட்டம்?", options: ["தேவை பகுப்பாய்வு", "குறியீட்டு", "சோதனை", "பராமரிப்பு"], a: 0 },
+            { q: "MVC pattern-இல் M என்றால்?", options: ["Model", "View", "Controller", "Middleware"], a: 0 },
+            { q: "Unit Testing-இன் நோக்கம்?", options: ["தனிப்பட்ட கூறுகளை சோதித்தல்", "முழு முடிவு சோதனை", "பயனர் ஏற்றுக்கொள்ளல்", "செயல்திறன் சோதனை"], a: 0 },
+            { q: "Agile-இன் முக்கிய கொள்கை எது?", options: ["மறுசுழற்சி மேம்பாடு", "பெரிய வெளியீடு", "நிலையான தேவைகள்", "வாடிக்கையாளர் கருத்து இல்லை"], a: 0 },
+            { q: "CI என்றால் என்ன?", options: ["Continuous Integration", "Code Inspection", "Central Integration", "Continuous Improvement"], a: 0 },
+            { q: "Design Pattern என்றால் என்ன?", options: ["பொதுவான பிரச்சனைக்கு மறுபயன்பாட்டு தீர்வு", "தனித்துவமான குறியீடு பாணி", "நிரலாக்க மொழி", "வன்பொருள் கூறு"], a: 0 },
+            { q: "Waterfall மாடல் என்றால் என்ன?", options: ["நேரியல் வரிசை அணுகுமுறை", "மறுசுழற்சி அணுகுமுறை", "படிப்படியான அணுகுமுறை", "சுழல் அணுகுமுறை"], a: 0 },
+            { q: "Code Review-இன் நோக்கம்?", options: ["குறியீடு தரத்தை மேம்படுத்துதல்", "பிழைகளை அதிகரித்தல்", "ஆவணப்படுத்தலை குறைத்தல்", "மேம்பாட்டை மெதுவாக்குதல்"], a: 0 }
+        ],
+        en: [
+            { q: "What is a sprint in Agile?", options: ["Time-boxed iteration", "Waterfall phase", "Requirement gathering", "Deployment"], a: 0 },
+            { q: "Main goal of DevOps?", options: ["CI/CD automation", "Manual testing", "Code documentation", "UI design"], a: 0 },
+            { q: "First phase in SDLC?", options: ["Requirement analysis", "Coding", "Testing", "Maintenance"], a: 0 },
+            { q: "In MVC pattern, M stands for?", options: ["Model", "View", "Controller", "Middleware"], a: 0 },
+            { q: "Purpose of Unit Testing?", options: ["Test individual components", "End-to-end testing", "User acceptance", "Performance testing"], a: 0 },
+            { q: "Core principle of Agile?", options: ["Iterative development", "Big bang release", "Fixed requirements", "No customer feedback"], a: 0 },
+            { q: "What does CI stand for?", options: ["Continuous Integration", "Code Inspection", "Central Integration", "Continuous Improvement"], a: 0 },
+            { q: "What is a Design Pattern?", options: ["Reusable solution to common problem", "Unique code style", "Programming language", "Hardware component"], a: 0 },
+            { q: "What is Waterfall model?", options: ["Linear sequential approach", "Iterative approach", "Incremental approach", "Spiral approach"], a: 0 },
+            { q: "Purpose of Code Review?", options: ["Improve code quality", "Increase bugs", "Reduce documentation", "Slow development"], a: 0 }
+        ]
+    },
+    dip: {
+        ta: [
+            { q: "Digital Image Processing-இல் filtering பயன்பாடு?", options: ["சத்தம் நீக்கம்", "பட உருவாக்கம்", "உரை பிரித்தெடுத்தல்", "ஆடியோ செயலாக்கம்"], a: 0 },
+            { q: "CNN-இல் Convolution layer-இன் பங்கு?", options: ["அம்ச பிரித்தெடுத்தல்", "வகைப்பாடு", "Pooling", "Activation"], a: 0 },
+            { q: "DIP-இல் Thresholding எதற்கு?", options: ["பட பிரிவாக்கம்", "நிறம் திருத்தம்", "சுழற்சி", "அளவு மாற்றம்"], a: 0 },
+            { q: "Edge detection algorithm உதாரணம்?", options: ["Canny", "K-means", "Sobel", "Canny மற்றும் Sobel இரண்டும்"], a: 3 },
+            { q: "Histogram equalization-இன் நோக்கம்?", options: ["வேறுபாடு மேம்பாடு", "சுருக்கம்", "குறியாக்கம்", "நீர் குறி"], a: 0 },
+            { q: "Image Segmentation என்றால் என்ன?", options: ["படத்தை பகுதிகளாக பிரித்தல்", "தெளிவுத்திறன் அதிகரித்தல்", "நிறங்களை குறைத்தல்", "படத்தை சுழற்றுதல்"], a: 0 },
+            { q: "Smoothing-க்கு எந்த filter பயன்படுத்தப்படுகிறது?", options: ["Gaussian filter", "Sharpening filter", "Edge filter", "Noise filter"], a: 0 },
+            { q: "CNN என்றால் என்ன?", options: ["Convolutional Neural Network", "Central Neural Network", "Complex Neural Network", "Continuous Neural Network"], a: 0 },
+            { q: "Pooling layer-இன் நோக்கம்?", options: ["Spatial dimensions குறைத்தல்", "அம்சங்களை அதிகரித்தல்", "படங்களை வகைப்படுத்துதல்", "விளிம்புகளை கண்டறிதல்"], a: 0 },
+            { q: "பொதுவான பட வடிவம் எது?", options: ["JPEG", "TXT", "MP3", "DOC"], a: 0 }
+        ],
+        en: [
+            { q: "Use of filtering in Digital Image Processing?", options: ["Noise removal", "Image creation", "Text extraction", "Audio processing"], a: 0 },
+            { q: "Role of Convolution layer in CNN?", options: ["Feature extraction", "Classification", "Pooling", "Activation"], a: 0 },
+            { q: "Thresholding in DIP used for?", options: ["Image segmentation", "Color correction", "Rotation", "Resizing"], a: 0 },
+            { q: "Example of Edge detection algorithm?", options: ["Canny", "K-means", "Sobel", "Both Canny & Sobel"], a: 3 },
+            { q: "Purpose of Histogram equalization?", options: ["Contrast enhancement", "Compression", "Encryption", "Watermarking"], a: 0 },
+            { q: "What is Image Segmentation?", options: ["Partitioning image into regions", "Increasing resolution", "Reducing colors", "Rotating image"], a: 0 },
+            { q: "Filter used for smoothing?", options: ["Gaussian filter", "Sharpening filter", "Edge filter", "Noise filter"], a: 0 },
+            { q: "What does CNN stand for?", options: ["Convolutional Neural Network", "Central Neural Network", "Complex Neural Network", "Continuous Neural Network"], a: 0 },
+            { q: "Purpose of pooling layer?", options: ["Reduce spatial dimensions", "Increase features", "Classify images", "Detect edges"], a: 0 },
+            { q: "Common image format?", options: ["JPEG", "TXT", "MP3", "DOC"], a: 0 }
+        ]
+    }
+};
+
+let selectedSubject = urlParams.get('subject') || localStorage.getItem('selectedSubject') || 'trending';
+let questions = questionsBySubject[selectedSubject]?.[currentLang] || [];
+
+if (questions.length === 0) {
+    questionText.textContent = txt.noQuestions;
+    progressDisplay.textContent = "";
+}
+
+questions = questions.slice(0, 10);
+
+let currentQuestion = 0;
+let score = 0;
+let answers = new Array(questions.length).fill(null);
+
+function formatTime() {
+    if (isTimedChallenge) {
+        const min = Math.floor(timeLeft / 60);
+        const sec = timeLeft % 60;
+        return `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+    }
+    return timeLeft < 10 ? `0${timeLeft}` : timeLeft;
+}
+
+function startTimer() {
+    clearInterval(timerId);
+    timerDisplay.classList.remove('time-warning');
+    timerDisplay.textContent = formatTime();
+
+    timerId = setInterval(() => {
+        if (timeLeft > 0) {
+            timeLeft--;
+            timerDisplay.textContent = formatTime();
+            if (timeLeft <= 10) timerDisplay.classList.add('time-warning');
+        }
+        if (timeLeft <= 0) {
+            clearInterval(timerId);
+            timerDisplay.textContent = txt.timeUp;
+            if (isTimedChallenge) submitQuiz();
+            else nextQuestion();
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    if (questions.length === 0) return;
+
+    if (!isTimedChallenge) timeLeft = PER_QUESTION_TIME;
+    startTimer();
+
+    const q = questions[currentQuestion];
+    questionText.textContent = `${currentQuestion + 1}. ${q.q}`;
+    progressDisplay.textContent = txt.progress(currentQuestion + 1, questions.length);
+
+    optionsContainer.innerHTML = '';
+    q.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = opt;
+        if (answers[currentQuestion] === idx) div.classList.add('selected');
+
+        div.onclick = () => {
+            answers[currentQuestion] = idx;
+            document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+            div.classList.add('selected');
+        };
+        optionsContainer.appendChild(div);
+    });
+
+    prevBtn.disabled = currentQuestion === 0;
+    nextBtn.textContent = currentQuestion === questions.length - 1 ? txt.submit : txt.next;
+}
+
+function nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        submitQuiz();
+    }
+}
+
+function prevQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+    }
+}
+
+function submitQuiz() {
+    clearInterval(timerId);
+
+    const playerName = localStorage.getItem('currentUser') || "Guest";
+
+    score = answers.reduce((acc, ans, i) => acc + (ans === questions[i].a ? 1 : 0), 0);
+
+    saveToHistory(playerName, score, questions.length, selectedSubject.toUpperCase(), isTimedChallenge ? (mode || "Normal") : "Normal");
+
+    document.getElementById('questionArea').style.display = 'none';
+    navigation.style.display = 'none';
+    resultArea.style.display = 'block';
+
+    const percent = (score / questions.length) * 100;
+    let comment = score >= 8 ? txt.excellent : score >= 5 ? txt.good : txt.practice;
+
+    finalScore.innerHTML = `
+        ${txt.completed}<br>
+        ${txt.score(score, questions.length)}<br>
+        ${txt.percent(percent)}%<br>
+        ${comment}
+    `;
+}
+
+function saveToHistory(name, score, total, subject, mode) {
+    const now = new Date();
+    const dateTimeStr = now.toLocaleString(currentLang === 'ta' ? 'ta-IN' : 'en-US', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+
+    const entry = {
+        name: name.trim(),
+        dateTime: dateTimeStr,
+        score: score,
+        percentage: Math.round((score / total) * 100),
+        subject: subject,
+        mode: mode
+    };
+
+    let history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+    history.push(entry);
+    localStorage.setItem('quizHistory', JSON.stringify(history));
+
+    console.log("Saved to history:", entry);
+}
+
+// Events
+nextBtn.addEventListener('click', nextQuestion);
+prevBtn.addEventListener('click', prevQuestion);
+document.getElementById('restartBtn').addEventListener('click', () => location.reload());
+
+// Start Quiz
+loadQuestion();
+</script>
+</body>
+</html>

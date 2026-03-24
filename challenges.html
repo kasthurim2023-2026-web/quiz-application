@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IT Quiz Master - Timed Challenges</title>
+  <style>
+    body {
+      margin:0; font-family:'Segoe UI', sans-serif;
+      background:linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color:white; min-height:100vh; display:flex; justify-content:center; align-items:center;
+    }
+    .container {
+      text-align:center; padding:30px; max-width:1200px; width:95%;
+    }
+    h1 {
+      font-size:3rem; margin-bottom:50px;
+      background:linear-gradient(90deg, #00f5d4, #ff00aa);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .modes {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:30px;
+    }
+    .mode-card {
+      background:rgba(40,40,80,0.65); backdrop-filter:blur(12px);
+      border:1px solid rgba(0,255,234,0.25); border-radius:20px;
+      padding:35px 20px; transition:all 0.35s ease;
+      cursor:pointer; box-shadow:0 8px 25px rgba(0,0,0,0.5);
+      text-decoration:none; color:inherit;
+    }
+    .mode-card:hover {
+      transform:translateY(-10px) scale(1.03);
+      box-shadow:0 20px 50px rgba(0,255,234,0.35);
+      border-color:#00ffea;
+    }
+    .mode-title { font-size:2.2rem; margin-bottom:12px; color:#00ffea; }
+    .mode-time { font-size:2.6rem; font-weight:bold; color:#ff00ff; margin:10px 0; }
+    .mode-desc { font-size:1.1rem; opacity:0.9; line-height:1.4; }
+    .back-link {
+      margin-top:70px; font-size:1.4rem; display:inline-block;
+      color:#00ffea; text-decoration:none;
+    }
+    .back-link:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Timed Challenges</h1>
+  
+  <div class="modes">
+    <!-- Quick Fire -->
+    <a href="quiz.html?mode=quick&subject=nlp" class="mode-card">
+      <div class="mode-title">Quick Fire</div>
+      <div class="mode-time">5 Minutes</div>
+      <div class="mode-desc">
+        20 rapid questions – test your speed!
+      </div>
+    </a>
+
+    <!-- Standard -->
+    <a href="quiz.html?mode=standard&subject=nlp" class="mode-card">
+      <div class="mode-title">Standard Challenge</div>
+      <div class="mode-time">15 Minutes</div>
+      <div class="mode-desc">
+        40 questions – balanced difficulty
+      </div>
+    </a>
+
+    <!-- Marathon -->
+    <a href="quiz.html?mode=marathon&subject=nlp" class="mode-card">
+      <div class="mode-title">Marathon Mode</div>
+      <div class="mode-time">30 Minutes</div>
+      <div class="mode-desc">
+        60 tough questions – ultimate test
+      </div>
+    </a>
+  </div>
+
+  <a href="home.html" class="back-link">← Back to Home</a>
+</div>
+
+</body>
+</html>

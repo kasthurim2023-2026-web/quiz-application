@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IT Quiz Master - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      overflow-x: hidden;
+    }
+    .main-container { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 280px;
+      background: rgba(20, 20, 60, 0.6);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(255,255,255,0.08);
+      padding: 30px 20px;
+      position: fixed;
+      height: 100%;
+      z-index: 10;
+    }
+    .sidebar-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .sidebar-header .avatar {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #ff6ec7, #7873f5);
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: bold;
+    }
+    .sidebar-item {
+      padding: 14px 20px;
+      margin: 10px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.05rem;
+    }
+    .sidebar-item:hover, .sidebar-item.active { background: rgba(255,255,255,0.12); }
+    .content {
+      flex: 1;
+      padding: 40px;
+      margin-left: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ff6ec7, #7873f5, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+    .greeting {
+      font-size: 1.6rem;
+      margin: 10px 0 5px;
+      text-align: center;
+    }
+    .quote {
+      font-size: 1.1rem;
+      color: #d1d5db;
+      text-align: center;
+      margin-bottom: 50px;
+      font-style: italic;
+    }
+    .start-btn {
+      padding: 18px 60px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 60px;
+      background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff);
+      background-size: 200% 200%;
+      animation: gradientFlow 6s ease infinite;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(121,40,202,0.5);
+      transition: all 0.3s;
+      margin-bottom: 60px;
+    }
+    .start-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(121,40,202,0.7);
+    }
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .card {
+      background: rgba(40, 40, 90, 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .card:hover { transform: translateY(-10px); }
+    .card i { font-size: 3.5rem; margin-bottom: 20px; color: #a78bfa; }
+    .card h3 { font-size: 1.5rem; margin-bottom: 15px; }
+    .card p { color: #d1d5db; line-height: 1.6; }
+    @media (max-width: 900px) {
+      .sidebar { width: 220px; }
+      .content { margin-left: 220px; padding: 30px 20px; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .content { margin-left: 0; }
+      .main-container { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="avatar" id="avatarInitial">U</div>
+      <h3 id="sidebarName">Guest</h3>
+    </div>
+    <div class="sidebar-item"><i class="fas fa-user"></i> View Profile</div>
+    <div class="sidebar-item"><i class="fas fa-moon"></i> Dark Mode</div>
+    <div class="sidebar-item"><i class="fas fa-cog"></i> Settings</div>
+    <div class="sidebar-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    <h1>IT Quiz Master</h1>
+    <p class="greeting">Good Afternoon, <span id="greetingName">Guest</span>!</p>
+    <p class="quote">"The best time to start was yesterday. The next best time is right now."</p>
+
+    <button class="start-btn" onclick="startQuiz()">Start Today's Quiz</button>
+
+    <div class="cards">
+      <div class="card">
+        <i class="fas fa-trophy"></i>
+        <h3>Best Score</h3>
+        <p id="bestScore">0 / 10</p>
+      </div>
+      <div class="card">
+        <i class="fas fa-history"></i>
+        <h3>Quiz History</h3>
+        <p>View your past attempts and scores</p>
+      </div>
+      <div class="card">
+        <i class="fas fa-chart-line"></i>
+        <h3>Progress</h3>
+        <p>Track improvement over time</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Username-ஐ எல்லா இடத்திலும் update பண்ணு
+const currentUser = localStorage.getItem('currentUser') || 'Guest';
+
+// Greeting-ல
+document.getElementById('greetingName').textContent = currentUser;
+
+// Sidebar-ல
+document.getElementById('sidebarName').textContent = currentUser;
+document.getElementById('avatarInitial').textContent = currentUser.charAt(0).toUpperCase();
+
+// Best score (quiz-ல update பண்ணியிருந்தா)
+document.getElementById('bestScore').textContent = (localStorage.getItem('bestScore') || '0') + ' / 10';
+
+function startQuiz() {
+  window.location.href = 'quiz.html';  // உங்க quiz file name
+}
+
+function logout() {
+  localStorage.removeItem('currentUser');
+  window.location.href = 'login.html';  // அல்லது register/login page
+}
+</script>
+
+</body>
+</html>

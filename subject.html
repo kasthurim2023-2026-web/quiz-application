@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>IT Quiz Master - Subjects</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 50px;
+            background: linear-gradient(90deg, #00ffea, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .subject-card {
+            background: rgba(30, 30, 60, 0.7);
+            border-radius: 20px;
+            padding: 35px 25px;
+            border: 1px solid rgba(0, 255, 234, 0.3);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 255, 234, 0.4);
+            border-color: #00ffea;
+        }
+
+        .subject-card h3 {
+            font-size: 1.6rem;
+            margin: 20px 0 10px;
+            color: #00ffea;
+        }
+
+        .subject-card p {
+            color: #ccc;
+            font-size: 1rem;
+        }
+
+        .back-home {
+            margin-top: 60px;
+            font-size: 1.3rem;
+        }
+
+        .back-home a {
+            color: #00ffea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-home a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Choose Your IT Subject</h1>
+        
+        <div class="subjects-grid">
+            <div class="subject-card" onclick="location.href='quiz.html?subject=html-css'">
+                <h3>HTML & CSS</h3>
+                <p>Web structure & styling fundamentals</p>
+            </div>
+
+            <div class="subject-card" onclick="location.href='quiz.html?subject=javascript'">
+                <h3>JavaScript</h3>
+                <p>Interactive web development & logic</p>
+            </div>
+
+            <div class="subject-card" onclick="location.href='quiz.html?subject=dbms-sql'">
+                <h3>DBMS / SQL</h3>
+                <p>Database management & queries</p>
+            </div>
+
+            <div class="subject-card" onclick="location.href='quiz.html?subject=networks'">
+                <h3>Computer Networks</h3>
+                <p>OSI, TCP/IP, protocols & security</p>
+            </div>
+
+            <div class="subject-card" onclick="location.href='quiz.html?subject=os'">
+                <h3>Operating Systems</h3>
+                <p>Processes, memory, file systems</p>
+            </div>
+
+            <div class="subject-card" onclick="location.href='quiz.html?subject=programming'">
+                <h3>Programming Concepts</h3>
+                <p>OOP, Data Structures & Algorithms</p>
+            </div>
+        </div>
+
+        <!-- Back to Home Link -->
+        <div class="back-home">
+            <a href="home.html">← Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

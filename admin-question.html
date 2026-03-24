@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Manage Questions</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #e0e0e0;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    h1 { color: #00d4ff; text-align: center; margin-bottom: 10px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .question-card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(0,212,255,0.2);
+    }
+
+    .question-text {
+      font-size: 1.15em;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .options {
+      margin: 10px 0;
+    }
+    .option {
+      padding: 8px;
+      margin: 6px 0;
+      background: rgba(255,255,255,0.05);
+      border-radius: 6px;
+    }
+    .correct {
+      background: rgba(40,167,69,0.25);
+      border-left: 4px solid #28a745;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    input, select, textarea {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #1a1f2e;
+      color: white;
+      font-size: 0.95em;
+      flex: 1;
+      min-width: 220px;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95em;
+      margin-right: 8px;
+    }
+    .save-btn    { background: #28a745; color: white; }
+    .cancel-btn  { background: #6c757d; color: white; }
+    .delete-btn  { background: #dc3545; color: white; }
+    .edit-btn    { background: #ffc107; color: black; }
+    .add-btn     { background: #17a2b8; color: white; display: block; margin: 30px auto; }
+
+    .actions { margin-top: 12px; text-align: right; }
+
+    .no-questions {
+      text-align: center;
+      color: #ffcc00;
+      font-size: 1.3em;
+      padding: 80px 20px;
+    }
+
+    .top-buttons { text-align: center; margin: 20px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Admin - கேள்விகளை நிர்வகி</h1>
+
+    <div class="top-buttons">
+      <button class="btn add-btn" onclick="addNewQuestion()">புதிய கேள்வி சேர்க்க</button>
+      <button class="btn" style="background:#6c757d;" onclick="window.location='home.html'">முகப்புக்கு</button>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <p id="noQuestions" class="no-questions" style="display:none;">
+      இதுவரை எந்த கேள்வியும் சேர்க்கப்படவில்லை
+    </p>
+  </div>
+
+  <script>
+    let questions = JSON.parse(localStorage.getItem("allQuestions") || "[]");
+    const container = document.getElementById("questionsContainer");
+    const noQuestionsMsg = document.getElementById("noQuestions");
+
+    function renderQuestions() {
+      container.innerHTML = "";
+      if (questions.length === 0) {
+        noQuestionsMsg.style.display = "block";
+        return;
+      }
+      noQuestionsMsg.style.display = "none";
+
+      questions.forEach((q, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.innerHTML = `
+          <div class="question-text" contenteditable="false" data-field="question">${q.question}</div>
+
+          <div class="form-row" style="display:none;">
+            <textarea data-field="question">${q.question}</textarea>
+          </div>
+
+          <div class="options" data-field="options">
+            ${q.options.map((opt, i) => `
+              <div class="option ${opt === q.answer ? 'correct' : ''}" contenteditable="false" data-opt-index="${i}">
+                ${opt}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="form-row" style="display:none;">
+            ${q.options.map((opt, i) => `
+              <input type="text" value="${opt}" data-opt-index="${i}" placeholder="விருப்பம் ${i+1}">
+            `).join('')}
+            <select data-field="answer">
+              ${q.options.map(opt => `<option value="${opt}" ${opt === q.answer ? 'selected' : ''}>${opt}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="form-row" style="display:none;">
+            <input type="text" value="${q.subject || ''}" data-field="subject" placeholder="Subject (HTML, CSS, etc)">
+            <input type="text" value="${q.difficulty || 'medium'}" data-field="difficulty" placeholder="Difficulty">
+          </div>
+
+          <div class="actions">
+            <button class="btn edit-btn" onclick="editQuestion(${index}, this)">Edit</button>
+            <button class="btn save-btn" style="display:none;" onclick="saveQuestion(${index}, this)">Save</button>
+            <button class="btn cancel-btn" style="display:none;" onclick="cancelEdit(${index}, this)">Cancel</button>
+            <button class="btn delete-btn" onclick="deleteQuestion(${index})">Delete</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function editQuestion(index, btn) {
+      const card = btn.closest(".question-card");
+      card.querySelectorAll('[contenteditable]').forEach(el => el.contentEditable = true);
+      card.querySelectorAll('.form-row').forEach(row => row.style.display = "flex");
+      card.querySelectorAll('.options').forEach(el => el.style.display = "none");
+
+      card.querySelector(".edit-btn").style.display = "none";
+      card.querySelector(".save-btn").style.display = "inline";
+      card.querySelector(".cancel-btn").style.display = "inline";
+    }
+
+    function saveQuestion(index, btn) {
+      const card = btn.closest(".question-card");
+
+      const newQuestion = card.querySelector('[data-field="question"]').value.trim();
+      const newSubject  = card.querySelector('[data-field="subject"]').value.trim();
+      const newAnswer   = card.querySelector('[data-field="answer"]').value.trim();
+
+      const newOptions = [];
+      card.querySelectorAll('[data-opt-index]').forEach(input => {
+        const val = input.value.trim();
+        if (val) newOptions.push(val);
+      });
+
+      if (!newQuestion || newOptions.length < 2 || !newAnswer) {
+        alert("கேள்வி, குறைந்தது 2 விருப்பங்கள், சரியான பதில் அவசியம்!");
+        return;
+      }
+
+      questions[index] = {
+        question: newQuestion,
+        options: newOptions,
+        answer: newAnswer,
+        subject: newSubject || "General",
+        difficulty: card.querySelector('[data-field="difficulty"]').value.trim() || "medium"
+      };
+
+      localStorage.setItem("allQuestions", JSON.stringify(questions));
+
+      // refresh UI
+      renderQuestions();
+      alert("கேள்வி சேமிக்கப்பட்டது!");
+    }
+
+    function cancelEdit(index, btn) {
+      renderQuestions();  // முழு refresh — எளிமைக்காக
+    }
+
+    function deleteQuestion(index) {
+      if (!confirm("இந்த கேள்வியை நிச்சயமாக நீக்க வேண்டுமா?")) return;
+      questions.splice(index, 1);
+      localStorage.setItem("allQuestions", JSON.stringify(questions));
+      renderQuestions();
+    }
+
+    function addNewQuestion() {
+      const defaultQ = {
+        question: "புதிய கேள்வி இங்கே...",
+        options: ["விருப்பம் A", "விருப்பம் B", "விருப்பம் C", "விருப்பம் D"],
+        answer: "விருப்பம் A",
+        subject: "",
+        difficulty: "medium"
+      };
+      questions.push(defaultQ);
+      localStorage.setItem("allQuestions", JSON.stringify(questions));
+      renderQuestions();
+
+      // புதிய கேள்வியை edit mode-இல் திறக்க
+      setTimeout(() => {
+        const lastCard = container.lastChild;
+        const editBtn = lastCard.querySelector(".edit-btn");
+        if (editBtn) editBtn.click();
+      }, 100);
+    }
+
+    // Admin login check (இருந்தால்)
+    if (localStorage.getItem("adminLoggedIn") !== "true") {
+      alert("Admin login தேவை!");
+      window.location = "admin-login.html";
+    }
+
+    // முதல் முறை ஏற்றுதல்
+    renderQuestions();
+  </script>
+</body>
+</html>

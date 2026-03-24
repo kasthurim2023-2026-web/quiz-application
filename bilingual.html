@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>IT Quiz Master - Bilingual Mode</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; text-align: center; }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 60px;
+            background: linear-gradient(90deg, #00ffea, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lang-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .lang-card {
+            background: rgba(30,30,60,0.7);
+            border-radius: 20px;
+            padding: 60px 50px;
+            width: 100%;
+            max-width: 380px;
+            border: 2px solid transparent;
+            transition: all 0.4s;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .lang-card:hover {
+            transform: translateY(-10px);
+            border-color: #00ffea;
+            box-shadow: 0 25px 60px rgba(0,255,234,0.4);
+        }
+
+        .lang-card h2 { font-size: 2.5rem; margin-bottom: 20px; }
+        .en { color: #00ffea; }
+        .ta { color: #ff00ff; }
+
+        .back-home { margin-top: 80px; font-size: 1.3rem; }
+        .back-home a { color: #00ffea; text-decoration: none; }
+        .back-home a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Select Your Language Mode</h1>
+        
+        <div class="lang-options">
+            <div class="lang-card" onclick="selectLanguage('en')">
+                <h2 class="en">English</h2>
+                <p>Practice all quizzes in English</p>
+                <p style="margin-top:15px; font-size:1.1rem;">Full support for all IT subjects</p>
+            </div>
+
+            <div class="lang-card" onclick="selectLanguage('ta')">
+                <h2 class="ta">தமிழ்</h2>
+                <p>அனைத்து க்விஸ்களையும் தமிழில் பயிற்சி செய்யுங்கள்</p>
+                <p style="margin-top:15px; font-size:1.1rem;">அனைத்து ஐடி பாடங்களுக்கும் முழு ஆதரவு</p>
+            </div>
+        </div>
+
+        <div class="back-home">
+            <a href="home.html">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        function selectLanguage(lang) {
+            // Save language choice
+            localStorage.setItem('quizLanguage', lang);
+
+            // Show confirmation
+            const langName = lang === 'en' ? 'English' : 'தமிழ்';
+            alert(`Language set to ${langName}! All quizzes will now appear in ${langName}.`);
+
+            // Redirect to home or subjects page
+            window.location.href = "home.html"; // அல்லது "subjects.html" வேணும்னா மாற்றலாம்
+        }
+    </script>
+</body>
+</html>
